@@ -1,0 +1,29 @@
+---
+- name: Validate input variables
+  ansible.builtin.assert:
+    that:
+      - journald_system_max_use | string | regex_search('^[0-9]+[KMGTPEkmgtpe]?$') is not none
+      - journald_max_retention_sec | int >= 0
+    fail_msg: >-
+      Invalid variable value: journald_system_max_use must be a size with an
+      optional unit suffix (K, M, G, T, P, E), e.g. '200M' or '1G'
+      (got '{{ journald_system_max_use }}'), and journald_max_retention_sec
+      must be a non-negative integer in seconds
+      (got '{{ journald_max_retention_sec }}').
+
+- name: Create /etc/systemd/journald.conf.d directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d/
+    state: directory
+    owner: root
+    group: root
+    mode: 'u+rwx,go=rx'
+
+- name: Configure journald
+  ansible.builtin.template:
+    src: journald-ansible.conf.j2
+    dest: /etc/systemd/journald.conf.d/journald-ansible.conf
+    owner: root
+    group: root
+    mode: 'u+rw,o=r'
+  notify: Reconfigure journald

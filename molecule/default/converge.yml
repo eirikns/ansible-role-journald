@@ -1,0 +1,10 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+
+  roles:
+    - role: eirikns.journald
+      vars:
+        journald_system_max_use: 500M
+        journald_max_retention_sec: 2592000  # 30 days

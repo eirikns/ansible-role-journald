@@ -1,0 +1,43 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Check journald drop-in directory exists
+      ansible.builtin.stat:
+        path: /etc/systemd/journald.conf.d
+      register: journald_dir
+
+    - name: Assert journald drop-in directory exists
+      ansible.builtin.assert:
+        that:
+          - journald_dir.stat.exists
+          - journald_dir.stat.isdir
+        fail_msg: "journald drop-in directory /etc/systemd/journald.conf.d is missing"
+
+    - name: Check journald drop-in config file exists
+      ansible.builtin.stat:
+        path: /etc/systemd/journald.conf.d/journald-ansible.conf
+      register: journald_conf
+
+    - name: Assert journald drop-in config file exists and is owned by root
+      ansible.builtin.assert:
+        that:
+          - journald_conf.stat.exists
+          - journald_conf.stat.pw_name == "root"
+          - journald_conf.stat.gr_name == "root"
+        fail_msg: "journald config file is missing or not owned by root"
+
+    - name: Read journald drop-in config content
+      ansible.builtin.slurp:
+        src: /etc/systemd/journald.conf.d/journald-ansible.conf
+      register: journald_conf_content
+
+    - name: Assert custom settings are present in journald drop-in config
+      ansible.builtin.assert:
+        that:
+          - "'SystemMaxUse=500M' in journald_conf_content.content | b64decode"
+          - "'MaxRetentionSec=2592000' in journald_conf_content.content | b64decode"
+        fail_msg: >-
+          journald config does not contain expected values.
+          Got: {{ journald_conf_content.content | b64decode }}

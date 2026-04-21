@@ -1,0 +1,10 @@
+---
+# Maximum disk space the journal may occupy on persistent storage.
+# Accepts a size with an optional unit suffix: K, M, G, T, P, E (powers of 1024).
+# Examples: 200M, 1G, 500K. Set to 0 to disable the limit.
+journald_system_max_use: 200M
+
+# Maximum age of journal entries. Entries older than this are deleted on the
+# next vacuum run. Value is in seconds. Set to 0 to disable.
+# Default: 7776000 (90 days)
+journald_max_retention_sec: 7776000

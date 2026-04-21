@@ -1,0 +1,14 @@
+---
+- name: Restart journald
+  listen: Reconfigure journald
+  become: true
+  ansible.builtin.service:
+    name: systemd-journald.service
+    state: restarted
+
+- name: Do journal vacuum
+  listen: Reconfigure journald
+  become: true
+  ansible.builtin.command:
+    cmd: "journalctl --vacuum-size={{ journald_system_max_use }}"
+  changed_when: false
